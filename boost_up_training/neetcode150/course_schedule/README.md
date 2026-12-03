@@ -89,8 +89,61 @@ Space: O(V + E)
 ## Coding - DFS
 
 ```go
+func canFinish(numCourses int, prerequisites [][]int) bool {
+	state := make([]State, numCourses)
 
+	// graph
+	graph := make([][]int, numCourses)
+
+	// init graph and indegree
+	for _, pre := range prerequisites {
+		c1, c2 := pre[0], pre[1]
+		graph[c2] = append(graph[c2], c1)
+	}
+
+	var dfs func(course int) bool
+	dfs = func(course int) bool {
+		if state[course] == VISITING {
+			return false // cycle
+		} else if state[course] == DONE {
+			return true // cleared
+		}
+
+		// mark curr course VISITING
+		state[course] = VISITING
+
+		// explore
+		for _, next := range graph[course] {
+			if !dfs(next) {
+				return false
+			}
+		}
+
+		state[course] = DONE
+		return true
+	}
+
+	for i := 0; i < numCourses; i++ {
+		if !dfs(i) {
+			return false
+		}
+	}
+
+	return true
+}
+
+type State int
+
+const (
+	NONE State = iota
+	VISITING
+	DONE
+)
 ```
+
+* 55/55 cases passed (2 ms)
+* Your runtime beats 57.36 % of golang submissions
+* Your memory usage beats 10.38 % of golang submissions (9 MB)
 
 <br>
 <br>
@@ -98,8 +151,8 @@ Space: O(V + E)
 ## Time & Space Complexity
 
 ```
-Assume:
+Assume: V = numCourses and E = len(prerequisites)
 
-Time:
-Space:
+Time: O(V + E)
+Space: O(V + E)
 ```
