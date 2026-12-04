@@ -108,8 +108,8 @@ link: https://leetcode.com/problem-list/plakya4j
 93. Happy Number -> [link](happy_number)
 94. Reverse Linked List -> [link](rll)
 95. Course Schedule -> [link](course_schedule)
-96. Implement Trie (Prefix Tree) -> [link](prefix_tree/README.md)  👈
-97. ? -> [link](?/README.md)
+96. Implement Trie (Prefix Tree) -> [link](prefix_tree)
+97. Course Schedule II -> [link](course_schedule_ii/README.md)   👈
 98. ? -> [link](?/README.md)
 99. ? -> [link](?/README.md)
 100. ? -> [link](?/README.md)
