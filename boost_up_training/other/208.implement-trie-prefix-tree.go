@@ -5,45 +5,49 @@
  */
 
 // @lc code=start
+
 type Trie struct {
-	head *Node
+	root *Node
 }
 
 func Constructor() Trie {
 	return Trie{
-		head: NewNode(),
+		root: NewNode(),
 	}
 }
 
 func (this *Trie) Insert(word string) {
+	root := this.root
 	if word == "" {
-		this.head.isEnd = true
+		root.end = true
 	}
 
-	this.head.insert(0, word)
+	root.insert(0, word)
 }
 
 func (this *Trie) Search(word string) bool {
+	root := this.root
 	if word == "" {
-		return this.head.isEnd
+		return root.end
 	}
 
-	return this.head.search(0, word)
+	return root.search(0, word)
+
 }
 
 func (this *Trie) StartsWith(prefix string) bool {
+	root := this.root
 	if prefix == "" {
-		return true
+		return root.end
 	}
 
-	return this.head.startWith(0, prefix)
+	return root.startsWith(0, prefix)
 }
 
 // ------------------------------------------
-
 type Node struct {
+	end    bool
 	branch [26]*Node
-	isEnd  bool
 }
 
 func NewNode() *Node {
@@ -51,54 +55,52 @@ func NewNode() *Node {
 }
 
 func (n *Node) insert(idx int, word string) {
-	if idx == len(word) {
-		n.isEnd = true
+	if idx >= len(word) {
+		n.end = true
 		return
 	}
 
-	char := word[idx]
-	node := n.branch[getIdx(char)]
-
-	if node == nil {
-		node = NewNode()
-		n.branch[getIdx(char)] = node
+	char := charVal(word[idx])
+	targetNode := n.branch[char]
+	if targetNode == nil {
+		targetNode = NewNode()
+		n.branch[char] = targetNode
 	}
 
-	node.insert(idx+1, word)
+	targetNode.insert(idx+1, word)
+
 }
 
 func (n *Node) search(idx int, word string) bool {
 	if idx == len(word) {
-		return n.isEnd
+		return n.end
 	}
 
-	char := word[idx]
-	node := n.branch[getIdx(char)]
-
-	if node == nil {
+	char := charVal(word[idx])
+	targetNode := n.branch[char]
+	if targetNode == nil {
 		return false
-	} else {
-		return node.search(idx+1, word)
 	}
+
+	return targetNode.search(idx+1, word)
 }
 
-func (n *Node) startWith(idx int, word string) bool {
+func (n *Node) startsWith(idx int, word string) bool {
 	if idx == len(word) {
 		return true
 	}
 
-	char := word[idx]
-	node := n.branch[getIdx(char)]
-
-	if node == nil {
+	char := charVal(word[idx])
+	targetNode := n.branch[char]
+	if targetNode == nil {
 		return false
-	} else {
-		return node.startWith(idx+1, word)
 	}
+
+	return targetNode.startsWith(idx+1, word)
 }
 
-func getIdx(char uint8) int {
-	return int(char) - 97
+func charVal(char byte) int {
+	return int(char) - 'a'
 }
 
 /**
