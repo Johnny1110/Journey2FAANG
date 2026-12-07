@@ -1,68 +1,42 @@
 package main
 
-type Trie struct {
+type WordDictionary struct {
 	root *Node
 }
 
-func Constructor() Trie {
-	return Trie{
-		root: NewNode(),
+func Constructor() WordDictionary {
+	return WordDictionary{
+		root: &Node{},
 	}
 }
 
-func (this *Trie) Insert(word string) {
-	root := this.root
-	if word == "" {
-		root.end = true
-	}
-
-	root.insert(0, word)
+func (this *WordDictionary) AddWord(word string) {
+	this.root.add(0, word)
 }
 
-func (this *Trie) Search(word string) bool {
-	root := this.root
-	if word == "" {
-		return root.end
-	}
-
-	return root.search(0, word)
-
+func (this *WordDictionary) Search(word string) bool {
+	return this.root.search(0, word)
 }
 
-func (this *Trie) StartsWith(prefix string) bool {
-	root := this.root
-	if prefix == "" {
-		return root.end
-	}
-
-	return root.startsWith(0, prefix)
-}
-
-// ------------------------------------------
+// ------------------------------
 type Node struct {
 	end    bool
-	branch [24]*Node
+	branch [26]*Node
 }
 
-func NewNode() *Node {
-	return &Node{}
-}
-
-func (n *Node) insert(idx int, word string) {
-	if idx >= len(word) {
+func (n *Node) add(idx int, word string) {
+	if idx == len(word) {
 		n.end = true
 		return
 	}
 
-	char := charVal(word[idx])
-	targetNode := n.branch[char]
-	if targetNode == nil {
-		targetNode = NewNode()
-		n.branch[char] = targetNode
+	ci := charToIdx(word[idx])
+	target := n.branch[ci]
+	if target == nil {
+		target = &Node{}
+		n.branch[ci] = target
 	}
-
-	targetNode.insert(idx+1, word)
-
+	target.add(idx+1, word)
 }
 
 func (n *Node) search(idx int, word string) bool {
@@ -70,29 +44,31 @@ func (n *Node) search(idx int, word string) bool {
 		return n.end
 	}
 
-	char := charVal(word[idx])
-	targetNode := n.branch[char]
-	if targetNode == nil {
+	x := word[idx]
+
+	if x == '.' {
+		// explore all exists branch
+		for _, b := range n.branch {
+			if b != nil {
+				res := b.search(idx+1, word)
+				if res {
+					return true
+				}
+			}
+		}
+
 		return false
 	}
 
-	return targetNode.search(idx+1, word)
-}
-
-func (n *Node) startsWith(idx int, word string) bool {
-	if idx == len(word) {
-		return true
-	}
-
-	char := charVal(word[idx])
-	targetNode := n.branch[char]
-	if targetNode == nil {
+	ci := charToIdx(x)
+	target := n.branch[ci]
+	if target == nil {
 		return false
 	}
 
-	return targetNode.startsWith(idx+1, word)
+	return target.search(idx+1, word)
 }
 
-func charVal(char byte) int {
+func charToIdx(char byte) int {
 	return int(char) - 'a'
 }

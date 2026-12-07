@@ -5,88 +5,78 @@
  */
 
 // @lc code=start
+
 type WordDictionary struct {
-	head *Node
+	root *Node
 }
 
 func Constructor() WordDictionary {
 	return WordDictionary{
-		head: &Node{},
+		root: &Node{},
 	}
 }
 
 func (this *WordDictionary) AddWord(word string) {
-	if word == "" {
-		this.head.isEnd = true
-		return
-	}
-
-	this.head.add(0, word)
+	this.root.add(0, word)
 }
 
 func (this *WordDictionary) Search(word string) bool {
-	if word == "" {
-		return this.head.isEnd
-	}
-
-	return this.head.search(0, word)
+	return this.root.search(0, word)
 }
 
-// ------------------------------------------
-func getBranchIdx(char uint8) int {
-	return int(char) - 97
-}
-
+// ------------------------------
 type Node struct {
+	end    bool
 	branch [26]*Node
-	isEnd  bool
 }
 
 func (n *Node) add(idx int, word string) {
 	if idx == len(word) {
-		n.isEnd = true
+		n.end = true
 		return
 	}
 
-	char := word[idx]
-	branchIdx := getBranchIdx(char)
-	node := n.branch[branchIdx]
-
-	if node == nil {
-		node = &Node{}
-		n.branch[branchIdx] = node
+	ci := charToIdx(word[idx])
+	target := n.branch[ci]
+	if target == nil {
+		target = &Node{}
+		n.branch[ci] = target
 	}
-
-	node.add(idx+1, word)
+	target.add(idx+1, word)
 }
 
 func (n *Node) search(idx int, word string) bool {
 	if idx == len(word) {
-		return n.isEnd
+		return n.end
 	}
 
-	char := word[idx]
+	x := word[idx]
 
-	if char == '.' {
-		// wildcard
-		for _, node := range n.branch {
-			if node != nil {
-				if node.search(idx+1, word) {
+	if x == '.' {
+		// explore all exists branch
+		for _, b := range n.branch {
+			if b != nil {
+				res := b.search(idx+1, word)
+				if res {
 					return true
 				}
 			}
 		}
 
 		return false
-	} else {
-		branchIdx := getBranchIdx(char)
-		node := n.branch[branchIdx]
-		if node == nil {
-			return false
-		} else {
-			return node.search(idx+1, word)
-		}
 	}
+
+	ci := charToIdx(x)
+	target := n.branch[ci]
+	if target == nil {
+		return false
+	}
+
+	return target.search(idx+1, word)
+}
+
+func charToIdx(char byte) int {
+	return int(char) - 'a'
 }
 
 /**
