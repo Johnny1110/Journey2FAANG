@@ -1,74 +1,87 @@
 package main
 
-type WordDictionary struct {
-	root *Node
-}
-
-func Constructor() WordDictionary {
-	return WordDictionary{
-		root: &Node{},
+func findWords(board [][]byte, words []string) []string {
+	root := &Node{}
+	for _, word := range words {
+		root.add(0, word)
 	}
+
+	m, n := len(board), len(board[0])
+	visited := make([][]bool, m)
+	for i := 0; i < m; i++ {
+		visited[i] = make([]bool, n)
+	}
+
+	directs := [][]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
+	result := []string{}
+
+	// ------------------------------------------------------------------------>
+	// define DFS
+	var dfs func(row, col int, parent *Node)
+	dfs = func(row, col int, parent *Node) {
+		if row < 0 || row >= m || col < 0 || col >= n || visited[row][col] {
+			return
+		}
+
+		ci := board[row][col] - 'a'
+		next := parent.branch[ci]
+		if next == nil {
+			return // no word going this way
+		}
+
+		if next.word != "" {
+			result = append(result, next.word)
+			next.word = "" // clear the node
+		}
+
+		visited[row][col] = true
+		for _, dir := range directs {
+			dfs(row+dir[0], col+dir[1], next)
+		}
+		visited[row][col] = false
+
+		// prune the tree
+		if next.word == "" && isLeaf(next) {
+			parent.branch[ci] = nil
+		}
+	}
+
+	// <------------------------------------------------------------------------
+
+	for i := 0; i < m; i++ {
+		for j := 0; j < n; j++ {
+			dfs(i, j, root)
+		}
+	}
+
+	return result
 }
 
-func (this *WordDictionary) AddWord(word string) {
-	this.root.add(0, word)
+func isLeaf(n *Node) bool {
+	for _, x := range n.branch {
+		if x != nil {
+			return false
+		}
+	}
+
+	return true
 }
 
-func (this *WordDictionary) Search(word string) bool {
-	return this.root.search(0, word)
-}
-
-// ------------------------------
 type Node struct {
-	end    bool
+	word   string
 	branch [26]*Node
 }
 
 func (n *Node) add(idx int, word string) {
-	if idx == len(word) {
-		n.end = true
+	if idx >= len(word) {
+		n.word = word
 		return
 	}
 
-	ci := charToIdx(word[idx])
-	target := n.branch[ci]
-	if target == nil {
-		target = &Node{}
-		n.branch[ci] = target
-	}
-	target.add(idx+1, word)
-}
-
-func (n *Node) search(idx int, word string) bool {
-	if idx == len(word) {
-		return n.end
+	ci := word[idx] - 'a'
+	if n.branch[ci] == nil {
+		n.branch[ci] = &Node{}
 	}
 
-	x := word[idx]
-
-	if x == '.' {
-		// explore all exists branch
-		for _, b := range n.branch {
-			if b != nil {
-				res := b.search(idx+1, word)
-				if res {
-					return true
-				}
-			}
-		}
-
-		return false
-	}
-
-	ci := charToIdx(x)
-	target := n.branch[ci]
-	if target == nil {
-		return false
-	}
-
-	return target.search(idx+1, word)
-}
-
-func charToIdx(char byte) int {
-	return int(char) - 'a'
+	n.branch[ci].add(idx+1, word)
 }
