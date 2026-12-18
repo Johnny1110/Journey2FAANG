@@ -112,4 +112,5 @@ link: https://leetcode.com/problem-list/plakya4j
 97. Course Schedule II -> [link](course_schedule_ii)
 98. Design Add and Search Words Data Structure -> [link](daasswds)
 99. Word Search II -> [link](word_ssearch_ii/README.md) -> 融合了很多算法組成的一題 HARD，重刷一遍
-100. House Robber II -> [link](house_robber_ii/README.md)  👈
+100. House Robber II -> [link](house_robber_ii)
+111. Kth Largest Element in an Array -> [link](kleiaa/README.md) 👈
