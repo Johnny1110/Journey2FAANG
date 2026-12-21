@@ -1,26 +1,58 @@
 package main
 
-func rob(nums []int) int {
-	if len(nums) == 1 {
-		return nums[0]
+import "container/heap"
+
+func findKthLargest(nums []int, k int) int {
+	hcore := make([]int, k)
+	h := MinHeap(hcore)
+	heap.Init(&h)
+
+	// heap.Push(h, 1)
+	// heap.Pop(h)
+
+	for _, num := range nums {
+		heap.Push(&h, num)
+
+		if h.Len() > k {
+			heap.Pop(&h)
+		}
 	}
 
-	// having house - 1 case ==============
-	a, b := nums[0], max(nums[0], nums[1])
+	return h[0]
 
-	for i := 2; i < len(nums)-1; i++ {
-		val := max(nums[i]+a, b)
-		a = b
-		b = val
-	}
-	tempBest := b
-	// having last house case ==============
-	a, b = nums[1], max(nums[1], nums[2])
-	for i := 3; i < len(nums); i++ {
-		val := max(nums[i]+a, b)
-		a = b
-		b = val
-	}
+}
 
-	return max(tempBest, b)
+// heap.Interface = sort.Interface + Push/Pop
+// type Interface interface {
+// 	Len() int
+// 	Less(i, j int) bool
+// 	Swap(i, j int)
+// 	Push(x any) // add x as element Len()
+// 	Pop() any   // remove and return element Len()-1
+// }
+
+type MinHeap []int
+
+func (s MinHeap) Len() int {
+	return len(s)
+}
+
+func (s MinHeap) Less(i, j int) bool {
+	return s[i] < s[j]
+}
+
+func (s MinHeap) Swap(i, j int) {
+	s[i], s[j] = s[j], s[i]
+}
+
+func (h *MinHeap) Push(x any) {
+	*h = append(*h, x.(int))
+}
+
+func (h *MinHeap) Pop() any {
+	old := *h
+	n := len(old)
+	val := old[n-1]
+	*h = old[:n-1]
+	return val
 }
