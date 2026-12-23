@@ -117,4 +117,4 @@ link: https://leetcode.com/problem-list/plakya4j
 102. Contains Duplicate -> [link](contains_duplicate)
 103. Invert Binary Tree -> [link](invert_binary_tree) 
 104. Swim in Rising Water ->[link](sirw)
-105. Walls and Gates -> [link](walls_and_gates/REAME.md) 👈
+105. Walls and Gates -> [link](walls_and_gates/README.md) 👈
