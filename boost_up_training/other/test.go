@@ -1,58 +1,71 @@
 package main
 
-import "container/heap"
+import "strconv"
 
-func findKthLargest(nums []int, k int) int {
-	hcore := make([]int, k)
-	h := MinHeap(hcore)
-	heap.Init(&h)
+func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
+	// create map
+	citiesMap := make(map[int][]int)
+	costMap := make(map[string]int)
 
-	// heap.Push(h, 1)
-	// heap.Pop(h)
-
-	for _, num := range nums {
-		heap.Push(&h, num)
-
-		if h.Len() > k {
-			heap.Pop(&h)
-		}
+	for _, f := range flights {
+		from, to, cost := f[0], f[1], f[2]
+		costKey := findCostKey(from, to)
+		citiesMap[from] = append(citiesMap[from], to)
+		costMap[costKey] = cost
 	}
 
-	return h[0]
+	memo := make([][]int, n)
+	for i := 0; i < len(memo); i++ {
+		memo[i] = make([]int, k+2)
+	}
 
+	var dfs func(thisCity int, stop int) int
+	dfs = func(thisCity int, stop int) int {
+		if stop > k {
+			return -1
+		}
+
+		if thisCity == dst {
+			// we arrived.
+			return 0
+		}
+
+		// check memo cache
+		cachedCost := memo[thisCity][stop+1]
+		if cachedCost > 0 {
+			return cachedCost
+		}
+
+		cities := citiesMap[thisCity]
+		minCost := 999999999
+
+		for _, nextCity := range cities {
+
+			costKey := findCostKey(thisCity, nextCity)
+			cost := costMap[costKey]
+
+			x := dfs(nextCity, stop+1)
+
+			if x == -1 {
+				continue
+			} else {
+				minCost = min(minCost, x+cost)
+			}
+		}
+
+		if minCost == 999999999 {
+			return -1
+		}
+
+		memo[thisCity][stop+1] = minCost
+
+		return minCost
+
+	}
+
+	return dfs(src, -1)
 }
 
-// heap.Interface = sort.Interface + Push/Pop
-// type Interface interface {
-// 	Len() int
-// 	Less(i, j int) bool
-// 	Swap(i, j int)
-// 	Push(x any) // add x as element Len()
-// 	Pop() any   // remove and return element Len()-1
-// }
-
-type MinHeap []int
-
-func (s MinHeap) Len() int {
-	return len(s)
-}
-
-func (s MinHeap) Less(i, j int) bool {
-	return s[i] < s[j]
-}
-
-func (s MinHeap) Swap(i, j int) {
-	s[i], s[j] = s[j], s[i]
-}
-
-func (h *MinHeap) Push(x any) {
-	*h = append(*h, x.(int))
-}
-
-func (h *MinHeap) Pop() any {
-	old := *h
-	n := len(old)
-	val := old[n-1]
-	*h = old[:n-1]
-	return val
+func findCostKey(src, dst int) string {
+	return strconv.Itoa(src) + "-" + strconv.Itoa(dst)
 }
