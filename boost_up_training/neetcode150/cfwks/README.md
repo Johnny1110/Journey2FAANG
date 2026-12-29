@@ -100,8 +100,42 @@ Time Limit Exceeded
 
 ## Coding - Refine (Bellman-Ford Algo)
 
-```go
+* 最多 k 個停靠站 = 最多走 k+1 條邊。每一輪最多多走一條邊，所以迴圈跑 k+1 次。
 
+```go
+var INF = 9999999999
+
+func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
+	bellman := make([]int, n)
+	for city := range n {
+		bellman[city] = INF
+	}
+
+	bellman[src] = 0 // init src
+
+	for round := 0; round <= k; round++ {
+
+		tmp := slices.Clone(bellman)
+		// why clone?: 如果原地更新，同一輪內可能讀到剛更新的值，等於一輪搭了兩班以上，超過 k 站的限制。
+
+		for _, f := range flights {
+			from, to, cost := f[0], f[1], f[2]
+			if bellman[from] == INF {
+				continue // can not relax `to``, bcuz `from`` is not unlock yet.
+			}
+
+			tmp[to] = min(tmp[to], bellman[from]+cost)
+		}
+
+		bellman = tmp
+	}
+
+	if bellman[dst] == INF {
+		return -1
+	} else {
+		return bellman[dst]
+	}
+}
 ```
 
 <br>
@@ -110,8 +144,13 @@ Time Limit Exceeded
 ## Time & Space Complexity
 
 ```
-Assume:
+Assume: n = cities count, X = len(flights)
 
-Time:
-Space:
+Time: O( (k+1) * (n + X) ) -> bellman slices clone is O(n)
+Space: O(n)
 ```
+
+### 後遇到類似題目時判斷：
+
+* 有限制邊數 → 要 clone（每輪只能多走一條邊）
+* 沒限制邊數 → 原地更新即可（標準 Bellman-Ford，跑 V-1 輪）V-1 代表每個城市都走一次的路線最多幾條邊
