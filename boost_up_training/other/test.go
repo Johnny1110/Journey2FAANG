@@ -1,71 +1,87 @@
 package main
 
-import "strconv"
-
-func findCheapestPrice(n int, flights [][]int, src int, dst int, k int) int {
-	// create map
-	citiesMap := make(map[int][]int)
-	costMap := make(map[string]int)
-
-	for _, f := range flights {
-		from, to, cost := f[0], f[1], f[2]
-		costKey := findCostKey(from, to)
-		citiesMap[from] = append(citiesMap[from], to)
-		costMap[costKey] = cost
-	}
-
-	memo := make([][]int, n)
-	for i := 0; i < len(memo); i++ {
-		memo[i] = make([]int, k+2)
-	}
-
-	var dfs func(thisCity int, stop int) int
-	dfs = func(thisCity int, stop int) int {
-		if stop > k {
-			return -1
-		}
-
-		if thisCity == dst {
-			// we arrived.
-			return 0
-		}
-
-		// check memo cache
-		cachedCost := memo[thisCity][stop+1]
-		if cachedCost > 0 {
-			return cachedCost
-		}
-
-		cities := citiesMap[thisCity]
-		minCost := 999999999
-
-		for _, nextCity := range cities {
-
-			costKey := findCostKey(thisCity, nextCity)
-			cost := costMap[costKey]
-
-			x := dfs(nextCity, stop+1)
-
-			if x == -1 {
-				continue
-			} else {
-				minCost = min(minCost, x+cost)
-			}
-		}
-
-		if minCost == 999999999 {
-			return -1
-		}
-
-		memo[thisCity][stop+1] = minCost
-
-		return minCost
-
-	}
-
-	return dfs(src, -1)
+type MedianFinder struct {
+	maxHeap *IntHeap
+	minHeap *IntHeap
+	len     int
 }
 
-func findCostKey(src, dst int) string {
-	return strconv.Itoa(src) + "-" + strconv.Itoa(dst)
+func Constructor() MedianFinder {
+	return MedianFinder{
+		maxHeap: NewIntHeap(false),
+		minHeap: NewIntHeap(true),
+		len:     0,
+	}
+
+}
+
+func (this *MedianFinder) AddNum(num int) {
+	this.len += 1
+	this.maxHeap.Push(num)
+
+	if this.maxHeap.Len() > this.minHeap.Len() {
+		// move max val in maxHeap to the min side
+		val := this.maxHeap.Pop()
+		this.minHeap.Push(val)
+	}
+}
+
+func (this *MedianFinder) FindMedian() float64 {
+	median := 0.0
+	if this.len%2 == 0 {
+		// even
+		a, b := this.maxHeap.Peek(), this.minHeap.Peek()
+		median = float64(a.(int)+b.(int)) / 2
+	} else {
+		// odd
+		x := this.minHeap.Peek().(int)
+		median = float64(x)
+	}
+
+	return median
+}
+
+// impl Heap
+type IntHeap struct {
+	isMin bool
+	body  []int
+}
+
+func NewIntHeap(isMin bool) *IntHeap {
+	return &IntHeap{
+		isMin: isMin,
+		body:  []int{},
+	}
+}
+
+func (h IntHeap) Len() int {
+	return len(h.body)
+}
+
+func (h IntHeap) Swap(i, j int) {
+	h.body[i], h.body[j] = h.body[j], h.body[i]
+}
+
+func (h IntHeap) Less(i, j int) bool {
+	if h.isMin {
+		// minHeap
+		return h.body[i] < h.body[j]
+	} else {
+		return h.body[i] > h.body[j]
+	}
+}
+
+func (h *IntHeap) Push(val any) {
+	h.body = append(h.body, val.(int))
+}
+
+func (h *IntHeap) Pop() any {
+	n := len(h.body)
+	val := h.body[n-1]
+	h.body = h.body[:n-1]
+	return val
+}
+
+func (h IntHeap) Peek() any {
+	return h.body[0]
 }
