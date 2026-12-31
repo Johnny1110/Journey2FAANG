@@ -1,87 +1,61 @@
 package main
 
-type MedianFinder struct {
-	maxHeap *IntHeap
-	minHeap *IntHeap
-	len     int
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+type TreeNode struct {
+	Val   int
+	Left  *TreeNode
+	Right *TreeNode
 }
 
-func Constructor() MedianFinder {
-	return MedianFinder{
-		maxHeap: NewIntHeap(false),
-		minHeap: NewIntHeap(true),
-		len:     0,
+type Codec struct {
+	x int
+}
+
+func Constructor() Codec {
+	return Codec{}
+}
+
+// Serializes a tree to a single string.
+func (this *Codec) serialize(root *TreeNode) string {
+	if root == nil {
+		return "nil"
 	}
 
+	left, right := root.Left, root.Right
+	ls := this.serialize(left)
+	rs := this.serialize(right)
+
+	res := string(root.Val) + "," + ls + "," + rs
+	fmt.Printf("s: %v\n", res)
+	return res
 }
 
-func (this *MedianFinder) AddNum(num int) {
-	this.len += 1
-	this.maxHeap.Push(num)
+// Deserializes your encoded data to tree.
+func (this *Codec) deserialize(data string) *TreeNode {
+	nodes := strings.Split(data, ",")
 
-	if this.maxHeap.Len() > this.minHeap.Len() {
-		// move max val in maxHeap to the min side
-		val := this.maxHeap.Pop()
-		this.minHeap.Push(val)
-	}
+	return this.deseri(nodes)
 }
 
-func (this *MedianFinder) FindMedian() float64 {
-	median := 0.0
-	if this.len%2 == 0 {
-		// even
-		a, b := this.maxHeap.Peek(), this.minHeap.Peek()
-		median = float64(a.(int)+b.(int)) / 2
-	} else {
-		// odd
-		x := this.minHeap.Peek().(int)
-		median = float64(x)
+func (this *Codec) deseri(data []string) *TreeNode {
+	val := data[this.x]
+	if val == "nil" {
+		return nil
 	}
 
-	return median
-}
+	this.x += 1
 
-// impl Heap
-type IntHeap struct {
-	isMin bool
-	body  []int
-}
-
-func NewIntHeap(isMin bool) *IntHeap {
-	return &IntHeap{
-		isMin: isMin,
-		body:  []int{},
+	k, _ := strconv.Atoi(val)
+	node := &TreeNode{
+		Val:   k,
+		Left:  this.deseri(data),
+		Right: this.deseri(data),
 	}
-}
 
-func (h IntHeap) Len() int {
-	return len(h.body)
-}
-
-func (h IntHeap) Swap(i, j int) {
-	h.body[i], h.body[j] = h.body[j], h.body[i]
-}
-
-func (h IntHeap) Less(i, j int) bool {
-	if h.isMin {
-		// minHeap
-		return h.body[i] < h.body[j]
-	} else {
-		return h.body[i] > h.body[j]
-	}
-}
-
-func (h *IntHeap) Push(val any) {
-	h.body = append(h.body, val.(int))
-}
-
-func (h *IntHeap) Pop() any {
-	n := len(h.body)
-	val := h.body[n-1]
-	h.body = h.body[:n-1]
-	return val
-}
-
-func (h IntHeap) Peek() any {
-	return h.body[0]
+	return node
 }
