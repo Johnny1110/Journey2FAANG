@@ -122,4 +122,4 @@ link: https://leetcode.com/problem-list/plakya4j
 107. Cheapest Flights Within K Stops -> [link](cfwks) -> 這題不會 bellman 直接炸 
 108. Find Median from Data Stream -> [link](fmfds)
 109. Serialize and Deserialize Binary Tree -> [link](sadbt)
-110. ? 👈
+110. Longest Increasing Subsequence -> [link](lis/README.md) 👈
